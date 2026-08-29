@@ -47,6 +47,14 @@ const Sparkles = makeIcon(`<path d="M12 3l1.5 4.5L18 9l-4.5 1.5L12 15l-1.5-4.5L6
 const ClipboardList = makeIcon(`<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V3a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v1"/><path d="M9 11h6"/><path d="M9 15h6"/><path d="M9 19h4"/>`);
 const Database = makeIcon(`<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/>`);
 const ImagePlus = makeIcon(`<rect x="3" y="4" width="14" height="14" rx="2"/><circle cx="8" cy="9" r="1.5"/><path d="M4 17l4-4 3 3 3-3 3 3"/><path d="M19 5v6"/><path d="M16 8h6"/>`);
+const Bug = makeIcon(`<rect x="8" y="7" width="8" height="12" rx="4"/><path d="M12 7V4"/><path d="M9 4l1.5 2"/><path d="M15 4l-1.5 2"/><path d="M8 11H4"/><path d="M8 15H4"/><path d="M16 11h4"/><path d="M16 15h4"/><path d="M9 19l-2 2"/><path d="M15 19l2 2"/>`);
+const Wifi = makeIcon(`<path d="M2 8.5a16 16 0 0 1 20 0"/><path d="M5.5 12.5a11 11 0 0 1 13 0"/><path d="M9 16.5a6 6 0 0 1 6 0"/><circle cx="12" cy="19.5" r="1"/>`);
+const Bell = makeIcon(`<path d="M6 9a6 6 0 1 1 12 0c0 4 1.5 5.5 2 6H4c.5-.5 2-2 2-6z"/><path d="M10 19a2 2 0 0 0 4 0"/>`);
+const FlaskConical = makeIcon(`<path d="M9 3h6"/><path d="M10 3v6l-5.5 9.5A1.5 1.5 0 0 0 5.8 21h12.4a1.5 1.5 0 0 0 1.3-2.5L14 9V3"/><path d="M7.5 15h9"/>`);
+const Stethoscope = makeIcon(`<path d="M5 4v6a5 5 0 0 0 10 0V4"/><path d="M7 4H3"/><path d="M11 4H7"/><path d="M15 10v2a6 6 0 0 0 12 0"/><circle cx="20" cy="19" r="2"/>`);
+const Map2 = makeIcon(`<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14"/><path d="M15 6v14"/>`);
+const BrainCog = makeIcon(`<circle cx="12" cy="12" r="4"/><path d="M12 3v2"/><path d="M12 19v2"/><path d="M4.9 4.9l1.4 1.4"/><path d="M17.7 17.7l1.4 1.4"/><path d="M3 12h2"/><path d="M19 12h2"/><path d="M4.9 19.1l1.4-1.4"/><path d="M17.7 6.3l1.4-1.4"/>`);
+const HistoryIcon = makeIcon(`<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 3v5h5"/><path d="M12 7v5l3.5 2"/>`);
 
 
 /* ============================= DESIGN TOKENS ============================= */
@@ -117,6 +125,42 @@ const DEMO_CREDS = {
   official: { email: "officer@agricure.gov.in", pass: "officer1234", name: "Dr. S. Kulkarni" },
 };
 
+/* Generic, label-first treatment guidance. Always defers to the product label and an
+   extension officer — this app never prescribes an exact chemical + dose on its own. */
+const TREATMENT_MAP = {
+  "Early Blight": { category: "Fungicide (protectant)", timing: "Spray in the early morning or evening, not in direct sun", phi: "7 days", note: "Rotate fungicide groups each season to avoid resistance." },
+  "Late Blight": { category: "Fungicide (systemic)", timing: "Apply before rain if forecast; reapply after heavy rain", phi: "7–10 days", note: "Destroy infected debris away from the field — do not compost." },
+  "Leaf Curl Virus": { category: "No direct chemical cure — control the whitefly vector", timing: "Use yellow sticky traps; treat only the vector as per label", phi: "As per vector treatment label", note: "Remove and destroy infected plants to stop virus spread." },
+  "Yellow Rust": { category: "Fungicide (triazole group)", timing: "Apply at first sign of yellow stripes on leaves", phi: "21–35 days (cereal-specific)", note: "Check resistant wheat varieties for your next sowing." },
+  "Powdery Mildew": { category: "Fungicide (sulfur-based or systemic)", timing: "Apply when white powdery patches first appear", phi: "As per label", note: "Improve row spacing to reduce humidity around plants." },
+  "Bollworm Damage": { category: "Insecticide (as per IPM ladder) or Bt-based biopesticide", timing: "Spray in the evening when pollinators are less active", phi: "As per label", note: "Install pheromone traps to monitor moth activity first." },
+  "Blast": { category: "Fungicide (systemic, rice-specific)", timing: "Apply at boot-leaf stage if disease pressure is high", phi: "21 days", note: "Avoid excess nitrogen fertilizer — it increases blast risk." },
+  "Bacterial Leaf Blight": { category: "Copper-based bactericide", timing: "Apply at first yellowing of leaf margins", phi: "As per label", note: "Avoid working in wet fields — this spreads bacteria on tools and hands." },
+  "Purple Blotch": { category: "Fungicide (protectant)", timing: "Begin spraying at first purple lesions on leaves", phi: "7–14 days", note: "Avoid overhead irrigation late in the day." },
+};
+const GENERIC_SAFETY = [
+  "Always read and follow the product label before use",
+  "Wear gloves, a mask, and full sleeves while spraying",
+  "Do not spray in windy conditions or right before rain",
+  "Keep children and animals away from treated fields",
+  "Wash hands and equipment thoroughly after use",
+];
+
+/* Demo pest-trap / sensor catalogue */
+const TRAP_TYPES = ["Pheromone trap", "Yellow sticky trap", "Light trap"];
+
+/* Demo geospatial coordinates (percent position on a stylised Maharashtra outline) used only
+   for the officer hotspot map — approximate, for demo/visual purposes only. */
+const LOCATION_COORDS = {
+  Nashik: { x: 42, y: 28 },
+  Pune: { x: 46, y: 52 },
+  Ahmednagar: { x: 55, y: 44 },
+  Nagpur: { x: 82, y: 30 },
+  Kolhapur: { x: 34, y: 78 },
+};
+
+const REFERRAL_REASONS = ["Confirm diagnosis in person", "Send a sample to the lab", "Outbreak risk to neighbouring farms", "Unsure how to treat safely"];
+
 /* ============================= TRANSLATIONS ============================= */
 const TR = {
   en: {
@@ -173,6 +217,24 @@ const TR = {
     verifyBtn: "Verify", verified: "Verified", pending: "Pending review",
     logout: "Log out",
     dbNote: "Reports are stored using shared demo storage — visible to anyone using this app link, for demo purposes only.",
+    sensorTitle: "Pest trap & sensor readings (optional)",
+    sensorDesc: "Add numbers from a pest trap or field sensor to sharpen the spread-risk estimate.",
+    trapTypeLabel: "Trap type", trapCountLabel: "Pests counted today", soilMoistureLabel: "Soil moisture (%)", leafWetnessLabel: "Leaf wetness hours",
+    sensorAdded: "Sensor data attached to this check",
+    treatmentTitle: "Suggested treatment & safe use",
+    treatmentCategory: "Treatment category", treatmentTiming: "When to apply", treatmentPhi: "Pre-harvest interval",
+    treatmentNote: "Field tip", safetyTitle: "Safety precautions", labelDisclaimer: "This is general guidance only — always follow the product label and consult a certified agriculture officer before applying any chemical.",
+    referralTitle: "Need more help?", referralDesc: "Request a visit from an agriculture officer or send this case to a soil/plant health lab.",
+    referralReasonLabel: "Reason for referral", referralBtn: "Request referral", referralSent: "Referral requested — an officer will follow up.",
+    notifTitle: "Alerts", notifEmpty: "No alerts right now.", notifHigh: "high-risk case near", markAllRead: "Mark all read",
+    communityTitle: "Nearby farmers", communityNote: "reports of the same issue nearby in the last few checks",
+    mapTitle: "Geospatial hotspot map", mapNote: "Demo map — marker size and colour show report volume and risk in each area.",
+    referralQueueTitle: "Officer & lab referral requests", referralEmpty: "No referral requests yet.",
+    resolveBtn: "Mark resolved", resolvedStatus: "Resolved", pendingReferral: "Awaiting visit",
+    modelLoopTitle: "Model improvement loop", modelLoopDesc: "Every officer confirmation or correction is logged and used to retrain the diagnosis model.",
+    correctionsLabel: "Field confirmations logged", agreeBtn: "Confirm AI was correct", correctBtn: "Correct the diagnosis",
+    selectActualLabel: "What was it actually?", retrainBtn: "Send batch to retraining", retrainingMsg: "Queued for the next model retraining cycle.",
+    exportBtn: "Export CSV", tblSensor: "Sensor", labSample: "Lab sample requested",
   },
   hi: {
     appName: "एग्रीक्योर",
@@ -228,6 +290,24 @@ const TR = {
     verifyBtn: "सत्यापित करें", verified: "सत्यापित", pending: "समीक्षा लंबित",
     logout: "लॉग आउट",
     dbNote: "रिपोर्टें साझा डेमो स्टोरेज में रखी जाती हैं — यह लिंक इस्तेमाल करने वाले किसी को भी दिख सकती हैं, केवल डेमो के लिए।",
+    sensorTitle: "कीट ट्रैप और सेंसर रीडिंग (वैकल्पिक)",
+    sensorDesc: "फैलाव जोखिम अनुमान को बेहतर बनाने के लिए कीट ट्रैप या फील्ड सेंसर से आंकड़े जोड़ें।",
+    trapTypeLabel: "ट्रैप का प्रकार", trapCountLabel: "आज गिने गए कीट", soilMoistureLabel: "मिट्टी की नमी (%)", leafWetnessLabel: "पत्ती नमी के घंटे",
+    sensorAdded: "इस जांच के साथ सेंसर डेटा जोड़ा गया",
+    treatmentTitle: "सुझाया गया उपचार और सुरक्षित उपयोग",
+    treatmentCategory: "उपचार श्रेणी", treatmentTiming: "कब छिड़काव करें", treatmentPhi: "कटाई-पूर्व अंतराल",
+    treatmentNote: "खेत सुझाव", safetyTitle: "सुरक्षा सावधानियां", labelDisclaimer: "यह केवल सामान्य मार्गदर्शन है — कोई भी रसायन इस्तेमाल करने से पहले हमेशा उत्पाद लेबल का पालन करें और प्रमाणित कृषि अधिकारी से सलाह लें।",
+    referralTitle: "और मदद चाहिए?", referralDesc: "कृषि अधिकारी की यात्रा का अनुरोध करें या इस मामले को मिट्टी/पौध स्वास्थ्य प्रयोगशाला में भेजें।",
+    referralReasonLabel: "रेफरल का कारण", referralBtn: "रेफरल का अनुरोध करें", referralSent: "रेफरल भेजा गया — अधिकारी जल्द संपर्क करेंगे।",
+    notifTitle: "अलर्ट", notifEmpty: "अभी कोई अलर्ट नहीं।", notifHigh: "के पास उच्च जोखिम मामला", markAllRead: "सभी पढ़े हुए चिह्नित करें",
+    communityTitle: "आस-पास के किसान", communityNote: "हाल की जांचों में पास में इसी समस्या की रिपोर्टें",
+    mapTitle: "भौगोलिक हॉटस्पॉट मानचित्र", mapNote: "डेमो मानचित्र — मार्कर का आकार और रंग हर क्षेत्र में रिपोर्ट संख्या और जोखिम दिखाते हैं।",
+    referralQueueTitle: "अधिकारी और प्रयोगशाला रेफरल अनुरोध", referralEmpty: "अभी तक कोई रेफरल अनुरोध नहीं।",
+    resolveBtn: "हल किया गया चिह्नित करें", resolvedStatus: "हल हो गया", pendingReferral: "यात्रा की प्रतीक्षा",
+    modelLoopTitle: "मॉडल सुधार चक्र", modelLoopDesc: "हर अधिकारी पुष्टि या सुधार दर्ज किया जाता है और निदान मॉडल को दोबारा प्रशिक्षित करने में उपयोग होता है।",
+    correctionsLabel: "दर्ज फील्ड पुष्टियां", agreeBtn: "पुष्टि करें कि AI सही था", correctBtn: "निदान सुधारें",
+    selectActualLabel: "असल में क्या था?", retrainBtn: "पुनः प्रशिक्षण के लिए भेजें", retrainingMsg: "अगले मॉडल पुनः प्रशिक्षण चक्र के लिए कतारबद्ध।",
+    exportBtn: "CSV निर्यात करें", tblSensor: "सेंसर", labSample: "लैब नमूना अनुरोधित",
   },
   mr: {
     appName: "अ‍ॅग्रीक्युअर",
@@ -283,6 +363,24 @@ const TR = {
     verifyBtn: "पडताळा", verified: "पडताळलेलं", pending: "पुनरावलोकन बाकी",
     logout: "लॉग आउट",
     dbNote: "अहवाल सामायिक डेमो स्टोरेजमध्ये ठेवले जातात — हे या अ‍ॅप लिंकचा वापर करणाऱ्या कोणालाही दिसू शकतात, फक्त डेमोसाठी.",
+    sensorTitle: "कीड सापळा आणि सेन्सर रीडिंग (ऐच्छिक)",
+    sensorDesc: "प्रसार धोका अंदाज अधिक अचूक करण्यासाठी कीड सापळा किंवा फील्ड सेन्सरमधील आकडे जोडा.",
+    trapTypeLabel: "सापळ्याचा प्रकार", trapCountLabel: "आज मोजलेले कीटक", soilMoistureLabel: "मातीतील ओलावा (%)", leafWetnessLabel: "पानांवरील ओलाव्याचे तास",
+    sensorAdded: "या तपासणीसोबत सेन्सर डेटा जोडला",
+    treatmentTitle: "सुचवलेला उपचार आणि सुरक्षित वापर",
+    treatmentCategory: "उपचार प्रकार", treatmentTiming: "कधी फवारणी करावी", treatmentPhi: "कापणीपूर्व कालावधी",
+    treatmentNote: "शेत टीप", safetyTitle: "सुरक्षा खबरदारी", labelDisclaimer: "ही फक्त सामान्य मार्गदर्शक माहिती आहे — कोणतेही रसायन वापरण्यापूर्वी नेहमी उत्पादनाच्या लेबलचे पालन करा आणि प्रमाणित कृषी अधिकाऱ्याचा सल्ला घ्या.",
+    referralTitle: "अधिक मदत हवी?", referralDesc: "कृषी अधिकाऱ्याच्या भेटीची विनंती करा किंवा हे प्रकरण माती/वनस्पती आरोग्य प्रयोगशाळेत पाठवा.",
+    referralReasonLabel: "रेफरलचे कारण", referralBtn: "रेफरलची विनंती करा", referralSent: "रेफरल पाठवले — अधिकारी लवकरच संपर्क करतील.",
+    notifTitle: "सूचना", notifEmpty: "सध्या कोणतीही सूचना नाही.", notifHigh: "जवळ उच्च-धोका प्रकरण", markAllRead: "सर्व वाचले म्हणून चिन्हांकित करा",
+    communityTitle: "जवळपासचे शेतकरी", communityNote: "अलीकडील तपासण्यांमध्ये जवळपास याच समस्येच्या नोंदी",
+    mapTitle: "भौगोलिक हॉटस्पॉट नकाशा", mapNote: "डेमो नकाशा — मार्करचा आकार आणि रंग प्रत्येक भागातील अहवाल संख्या आणि धोका दाखवतात.",
+    referralQueueTitle: "अधिकारी व प्रयोगशाळा रेफरल विनंत्या", referralEmpty: "अजून कोणतीही रेफरल विनंती नाही.",
+    resolveBtn: "निकाली काढले म्हणून चिन्हांकित करा", resolvedStatus: "निकाली काढले", pendingReferral: "भेटीची प्रतीक्षा",
+    modelLoopTitle: "मॉडेल सुधारणा चक्र", modelLoopDesc: "प्रत्येक अधिकारी पुष्टी किंवा सुधारणा नोंदवली जाते आणि निदान मॉडेल पुन्हा प्रशिक्षित करण्यासाठी वापरली जाते.",
+    correctionsLabel: "नोंदवलेल्या फील्ड पुष्ट्या", agreeBtn: "AI बरोबर होते याची पुष्टी करा", correctBtn: "निदान दुरुस्त करा",
+    selectActualLabel: "प्रत्यक्षात काय होते?", retrainBtn: "पुनर्प्रशिक्षणासाठी पाठवा", retrainingMsg: "पुढील मॉडेल पुनर्प्रशिक्षण चक्रासाठी रांगेत ठेवले.",
+    exportBtn: "CSV निर्यात करा", tblSensor: "सेन्सर", labSample: "लॅब नमुना विनंती केली",
   },
   kn: {
     appName: "ಅಗ್ರಿಕ್ಯೂರ್",
@@ -338,6 +436,24 @@ const TR = {
     verifyBtn: "ಪರಿಶೀಲಿಸಿ", verified: "ಪರಿಶೀಲಿಸಲಾಗಿದೆ", pending: "ಪರಿಶೀಲನೆ ಬಾಕಿ",
     logout: "ಲಾಗ್ ಔಟ್",
     dbNote: "ವರದಿಗಳನ್ನು ಹಂಚಿಕೆಯ ಡೆಮೊ ಸಂಗ್ರಹಣೆಯಲ್ಲಿ ಇರಿಸಲಾಗುತ್ತದೆ — ಈ ಆ್ಯಪ್ ಲಿಂಕ್ ಬಳಸುವ ಯಾರಿಗಾದರೂ ಇದು ಕಾಣಿಸಬಹುದು, ಕೇವಲ ಡೆಮೊಗಾಗಿ.",
+    sensorTitle: "ಕೀಟ ಬಲೆ ಮತ್ತು ಸೆನ್ಸರ್ ರೀಡಿಂಗ್ (ಐಚ್ಛಿಕ)",
+    sensorDesc: "ಹರಡುವ ಅಪಾಯದ ಅಂದಾಜನ್ನು ಇನ್ನಷ್ಟು ನಿಖರಗೊಳಿಸಲು ಕೀಟ ಬಲೆ ಅಥವಾ ಫೀಲ್ಡ್ ಸೆನ್ಸರ್‌ನಿಂದ ಸಂಖ್ಯೆಗಳನ್ನು ಸೇರಿಸಿ.",
+    trapTypeLabel: "ಬಲೆಯ ಪ್ರಕಾರ", trapCountLabel: "ಇಂದು ಎಣಿಸಿದ ಕೀಟಗಳು", soilMoistureLabel: "ಮಣ್ಣಿನ ತೇವಾಂಶ (%)", leafWetnessLabel: "ಎಲೆ ತೇವಾಂಶ ಗಂಟೆಗಳು",
+    sensorAdded: "ಈ ತಪಾಸಣೆಯೊಂದಿಗೆ ಸೆನ್ಸರ್ ಡೇಟಾ ಲಗತ್ತಿಸಲಾಗಿದೆ",
+    treatmentTitle: "ಸೂಚಿತ ಚಿಕಿತ್ಸೆ ಮತ್ತು ಸುರಕ್ಷಿತ ಬಳಕೆ",
+    treatmentCategory: "ಚಿಕಿತ್ಸೆ ವರ್ಗ", treatmentTiming: "ಯಾವಾಗ ಸಿಂಪಡಿಸಬೇಕು", treatmentPhi: "ಕೊಯ್ಲಿನ ಮೊದಲಿನ ಅಂತರ",
+    treatmentNote: "ಹೊಲದ ಸಲಹೆ", safetyTitle: "ಸುರಕ್ಷತಾ ಮುನ್ನೆಚ್ಚರಿಕೆಗಳು", labelDisclaimer: "ಇದು ಸಾಮಾನ್ಯ ಮಾರ್ಗದರ್ಶನ ಮಾತ್ರ — ಯಾವುದೇ ರಾಸಾಯನಿಕ ಬಳಸುವ ಮೊದಲು ಯಾವಾಗಲೂ ಉತ್ಪನ್ನದ ಲೇಬಲ್ ಅನುಸರಿಸಿ ಮತ್ತು ಪ್ರಮಾಣೀಕೃತ ಕೃಷಿ ಅಧಿಕಾರಿಯನ್ನು ಸಂಪರ್ಕಿಸಿ.",
+    referralTitle: "ಇನ್ನಷ್ಟು ಸಹಾಯ ಬೇಕೇ?", referralDesc: "ಕೃಷಿ ಅಧಿಕಾರಿಯ ಭೇಟಿಗೆ ವಿನಂತಿಸಿ ಅಥವಾ ಈ ಪ್ರಕರಣವನ್ನು ಮಣ್ಣು/ಸಸ್ಯ ಆರೋಗ್ಯ ಪ್ರಯೋಗಾಲಯಕ್ಕೆ ಕಳುಹಿಸಿ.",
+    referralReasonLabel: "ಶಿಫಾರಸಿನ ಕಾರಣ", referralBtn: "ಶಿಫಾರಸು ವಿನಂತಿಸಿ", referralSent: "ಶಿಫಾರಸು ಕಳುಹಿಸಲಾಗಿದೆ — ಅಧಿಕಾರಿ ಶೀಘ್ರದಲ್ಲೇ ಸಂಪರ್ಕಿಸುತ್ತಾರೆ.",
+    notifTitle: "ಎಚ್ಚರಿಕೆಗಳು", notifEmpty: "ಈಗ ಯಾವುದೇ ಎಚ್ಚರಿಕೆಗಳಿಲ್ಲ.", notifHigh: "ಬಳಿ ಹೆಚ್ಚಿನ ಅಪಾಯದ ಪ್ರಕರಣ", markAllRead: "ಎಲ್ಲವನ್ನೂ ಓದಲಾಗಿದೆ ಎಂದು ಗುರುತಿಸಿ",
+    communityTitle: "ಹತ್ತಿರದ ರೈತರು", communityNote: "ಇತ್ತೀಚಿನ ತಪಾಸಣೆಗಳಲ್ಲಿ ಹತ್ತಿರದಲ್ಲಿ ಇದೇ ಸಮಸ್ಯೆಯ ವರದಿಗಳು",
+    mapTitle: "ಭೌಗೋಳಿಕ ಹಾಟ್‌ಸ್ಪಾಟ್ ನಕ್ಷೆ", mapNote: "ಡೆಮೊ ನಕ್ಷೆ — ಮಾರ್ಕರ್ ಗಾತ್ರ ಮತ್ತು ಬಣ್ಣ ಪ್ರತಿ ಪ್ರದೇಶದಲ್ಲಿ ವರದಿ ಪ್ರಮಾಣ ಮತ್ತು ಅಪಾಯವನ್ನು ತೋರಿಸುತ್ತವೆ.",
+    referralQueueTitle: "ಅಧಿಕಾರಿ ಮತ್ತು ಪ್ರಯೋಗಾಲಯ ಶಿಫಾರಸು ವಿನಂತಿಗಳು", referralEmpty: "ಇನ್ನೂ ಯಾವುದೇ ಶಿಫಾರಸು ವಿನಂತಿಗಳಿಲ್ಲ.",
+    resolveBtn: "ಪರಿಹರಿಸಲಾಗಿದೆ ಎಂದು ಗುರುತಿಸಿ", resolvedStatus: "ಪರಿಹರಿಸಲಾಗಿದೆ", pendingReferral: "ಭೇಟಿಗಾಗಿ ಕಾಯಲಾಗುತ್ತಿದೆ",
+    modelLoopTitle: "ಮಾದರಿ ಸುಧಾರಣಾ ಚಕ್ರ", modelLoopDesc: "ಪ್ರತಿ ಅಧಿಕಾರಿ ದೃಢೀಕರಣ ಅಥವಾ ತಿದ್ದುಪಡಿಯನ್ನು ದಾಖಲಿಸಲಾಗುತ್ತದೆ ಮತ್ತು ರೋಗನಿರ್ಣಯ ಮಾದರಿಯನ್ನು ಮರುತರಬೇತಿ ನೀಡಲು ಬಳಸಲಾಗುತ್ತದೆ.",
+    correctionsLabel: "ದಾಖಲಿತ ಫೀಲ್ಡ್ ದೃಢೀಕರಣಗಳು", agreeBtn: "AI ಸರಿಯಾಗಿತ್ತು ಎಂದು ದೃಢೀಕರಿಸಿ", correctBtn: "ರೋಗನಿರ್ಣಯ ತಿದ್ದುಪಡಿ ಮಾಡಿ",
+    selectActualLabel: "ಅದು ನಿಜವಾಗಿ ಏನಾಗಿತ್ತು?", retrainBtn: "ಮರುತರಬೇತಿಗೆ ಬ್ಯಾಚ್ ಕಳುಹಿಸಿ", retrainingMsg: "ಮುಂದಿನ ಮಾದರಿ ಮರುತರಬೇತಿ ಚಕ್ರಕ್ಕೆ ಸರತಿಯಲ್ಲಿ ಇರಿಸಲಾಗಿದೆ.",
+    exportBtn: "CSV ರಫ್ತು ಮಾಡಿ", tblSensor: "ಸೆನ್ಸರ್", labSample: "ಲ್ಯಾಬ್ ಮಾದರಿ ವಿನಂತಿಸಲಾಗಿದೆ",
   },
 };
 
@@ -504,6 +620,50 @@ function AgricureApp() {
   const [history, setHistory] = useState([]);
   const [needPhotoWarn, setNeedPhotoWarn] = useState(false);
   const fileRef = useRef(null);
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [notifReadCount, setNotifReadCount] = useState(0);
+
+  /* ---- sensor / pest-trap state ---- */
+  const [trapType, setTrapType] = useState(TRAP_TYPES[0]);
+  const [trapCount, setTrapCount] = useState("");
+  const [soilMoisture, setSoilMoisture] = useState("");
+  const [leafWetness, setLeafWetness] = useState("");
+
+  /* ---- referral state ---- */
+  const [referralReason, setReferralReason] = useState(REFERRAL_REASONS[0]);
+  const [referralSentFor, setReferralSentFor] = useState(null);
+
+  /* ---- community nearby-reports count ---- */
+  const [communityCount, setCommunityCount] = useState(0);
+  useEffect(() => {
+    if (!result || result.isHealthy) { setCommunityCount(0); return; }
+    (async () => {
+      try {
+        const listed = await storage.list("report:");
+        const keys = (listed && listed.keys) || [];
+        let n = 0;
+        for (const k of keys) {
+          try {
+            const rr = await storage.get(k);
+            if (!rr || !rr.value) continue;
+            const parsed = JSON.parse(rr.value);
+            if (parsed.disease === result.disease && parsed.location === location && parsed.id !== result.id) n++;
+          } catch {}
+        }
+        setCommunityCount(n);
+      } catch { setCommunityCount(0); }
+    })();
+  }, [result, location]);
+
+  const requestReferral = async (r) => {
+    const entry = {
+      id: `ref-${Date.now()}`,
+      reportId: r.id, crop: r.crop, disease: r.disease, location, reason: referralReason,
+      farmerName: farmerName || DEMO_CREDS.farmer.name, timestamp: new Date().toISOString(), resolved: false,
+    };
+    try { await storage.set(`referral:${entry.id}`, JSON.stringify(entry)); } catch {}
+    setReferralSentFor(r.id);
+  };
 
   useEffect(() => {
     if (screen !== "farmer") return;
@@ -544,26 +704,69 @@ function AgricureApp() {
     setResult(r);
     setAnalyzing(false);
 
-    const entry = { ...r, location, thumb: photoThumb };
+    const sensor = (trapCount || soilMoisture || leafWetness)
+      ? { trapType, trapCount: trapCount || null, soilMoisture: soilMoisture || null, leafWetness: leafWetness || null }
+      : null;
+
+    const entry = { ...r, location, thumb: photoThumb, sensor };
     const newHistory = [entry, ...history].slice(0, 20);
     setHistory(newHistory);
     try { await storage.set("myReports", JSON.stringify(newHistory)); } catch {}
     try {
       await storage.set(
         `report:${r.id}`,
-        JSON.stringify({ ...r, location, farmerName: farmerName || "Demo Farmer", thumb: photoThumb })
+        JSON.stringify({ ...r, location, farmerName: farmerName || "Demo Farmer", thumb: photoThumb, sensor })
       );
     } catch {}
   };
 
   const resetUpload = () => {
     setPhotoUrl(null); setPhotoThumb(null); setResult(null); setNeedPhotoWarn(false);
+    setReferralSentFor(null);
     if (fileRef.current) fileRef.current.value = "";
   };
 
   /* ---- officer state ---- */
   const [officerLoading, setOfficerLoading] = useState(false);
   const [reports, setReports] = useState([]);
+  const [referrals, setReferrals] = useState([]);
+  const [correctingId, setCorrectingId] = useState(null);
+  const [correctionChoice, setCorrectionChoice] = useState("");
+  const [retrainQueued, setRetrainQueued] = useState(false);
+
+  const loadReferrals = useCallback(async () => {
+    try {
+      const listed = await storage.list("referral:");
+      const keys = (listed && listed.keys) || [];
+      const items = [];
+      for (const k of keys) {
+        try {
+          const r = await storage.get(k);
+          if (r && r.value) items.push({ ...JSON.parse(r.value), _key: k });
+        } catch {}
+      }
+      items.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+      setReferrals(items);
+    } catch { setReferrals([]); }
+  }, []);
+
+  const resolveReferral = async (ref) => {
+    try { await storage.set(ref._key, JSON.stringify({ ...ref, resolved: true })); } catch {}
+    loadReferrals();
+  };
+
+  const [correctionsLog, setCorrectionsLog] = useState(0);
+  const loadCorrectionsCount = useCallback(async () => {
+    try {
+      const res = await storage.get("modelCorrectionsCount");
+      setCorrectionsLog(res && res.value ? parseInt(res.value, 10) || 0 : 0);
+    } catch { setCorrectionsLog(0); }
+  }, []);
+  const logCorrection = async () => {
+    const next = correctionsLog + 1;
+    setCorrectionsLog(next);
+    try { await storage.set("modelCorrectionsCount", String(next)); } catch {}
+  };
 
   const loadReports = useCallback(async () => {
     setOfficerLoading(true);
@@ -574,7 +777,7 @@ function AgricureApp() {
       for (const k of keys) {
         try {
           const r = await storage.get(k);
-          if (r && r.value) items.push(JSON.parse(r.value));
+          if (r && r.value) items.push({ ...JSON.parse(r.value), _key: k });
         } catch {}
       }
       items.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
@@ -583,7 +786,9 @@ function AgricureApp() {
     setOfficerLoading(false);
   }, []);
 
-  useEffect(() => { if (screen === "officer") loadReports(); }, [screen, loadReports]);
+  useEffect(() => {
+    if (screen === "officer") { loadReports(); loadReferrals(); loadCorrectionsCount(); }
+  }, [screen, loadReports, loadReferrals, loadCorrectionsCount]);
 
   const seedDemoReports = async () => {
     setOfficerLoading(true);
@@ -601,14 +806,26 @@ function AgricureApp() {
     await loadReports();
   };
 
-  const verify = async (report) => {
+  const verify = async (report, correctedDisease) => {
     try {
       await storage.set(
         report._key || `report:${report.id}`,
-        JSON.stringify({ ...report, verified: true, lowConfidence: false })
+        JSON.stringify({
+          ...report, verified: true, lowConfidence: false,
+          disease: correctedDisease || report.disease,
+          officerCorrected: !!correctedDisease,
+        })
       );
     } catch {}
+    await logCorrection();
+    setCorrectingId(null);
+    setCorrectionChoice("");
     loadReports();
+  };
+
+  const sendRetrainBatch = () => {
+    setRetrainQueued(true);
+    setTimeout(() => setRetrainQueued(false), 4000);
   };
 
   const stats = {
@@ -626,6 +843,16 @@ function AgricureApp() {
   });
   const topDiseases = Object.entries(diseaseCounts).sort((a, b) => b[1] - a[1]).slice(0, 5);
   const topLocations = Object.entries(locationCounts).sort((a, b) => b[1] - a[1]).slice(0, 5);
+
+  /* per-location risk breakdown for the geospatial hotspot map */
+  const mapData = Object.keys(LOCATION_COORDS).map((loc) => {
+    const here = reports.filter((r) => r.location === loc);
+    const high = here.filter((r) => r.risk === "High").length;
+    const mod = here.filter((r) => r.risk === "Moderate").length;
+    const low = here.filter((r) => r.risk === "Low").length;
+    const dominant = high > 0 ? "High" : mod > 0 ? "Moderate" : low > 0 ? "Low" : null;
+    return { loc, ...LOCATION_COORDS[loc], count: here.length, high, mod, low, dominant };
+  });
 
   const logout = () => {
     setScreen("landing"); setResult(null); setPhotoUrl(null); setPhotoThumb(null);
@@ -822,7 +1049,37 @@ function AgricureApp() {
               <span className="ag-display text-lg text-white">{t("appName")}</span>
               <Pill color={C.wheat}>{t("nav_farmer")}</Pill>
             </div>
-            <button onClick={logout} className="text-white/85 text-sm flex items-center gap-1"><LogOut size={15} /> {t("logout")}</button>
+            <div className="flex items-center gap-4">
+              <div className="relative">
+                <button onClick={() => { setNotifOpen((v) => !v); setNotifReadCount(history.filter((h) => h.risk === "High").length); }} className="text-white/90 relative">
+                  <Bell size={19} />
+                  {history.filter((h) => h.risk === "High").length > notifReadCount && (
+                    <span className="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full text-[10px] flex items-center justify-center font-bold" style={{ background: C.wheat, color: C.forestDark }}>
+                      {history.filter((h) => h.risk === "High").length - notifReadCount}
+                    </span>
+                  )}
+                </button>
+                {notifOpen && (
+                  <div className="absolute right-0 mt-2 w-72 rounded-xl shadow-lg z-10 overflow-hidden" style={{ background: C.white, border: `1px solid ${C.line}` }}>
+                    <div className="px-4 py-2.5 flex items-center justify-between" style={{ background: C.creamDeep }}>
+                      <span className="text-xs font-semibold" style={{ color: C.forest }}>{t("notifTitle")}</span>
+                      <button onClick={() => setNotifOpen(false)}><X size={14} color={C.forest} /></button>
+                    </div>
+                    <div className="max-h-64 overflow-y-auto">
+                      {history.filter((h) => h.risk === "High").length === 0 ? (
+                        <p className="text-xs px-4 py-4" style={{ color: "rgba(20,35,26,0.5)" }}>{t("notifEmpty")}</p>
+                      ) : history.filter((h) => h.risk === "High").map((h) => (
+                        <div key={h.id} className="px-4 py-2.5 text-xs border-b flex items-start gap-2" style={{ borderColor: C.line }}>
+                          <AlertTriangle size={13} color={C.red} className="flex-shrink-0 mt-0.5" />
+                          <span><strong>{h.crop}</strong> · {h.isHealthy ? t("healthy") : h.disease} — {t("notifHigh")} {h.location}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+              <button onClick={logout} className="text-white/85 text-sm flex items-center gap-1"><LogOut size={15} /> {t("logout")}</button>
+            </div>
           </div>
 
           <div className="max-w-4xl mx-auto px-5 py-8">
@@ -845,6 +1102,34 @@ function AgricureApp() {
                   <select value={location} onChange={(e) => setLocation(e.target.value)} className="w-full rounded-lg px-3 py-2 text-sm" style={{ border: `1px solid ${C.line}` }}>
                     {LOCATIONS.map((l) => <option key={l} value={l}>{l}</option>)}
                   </select>
+                </div>
+              </div>
+
+              <div className="rounded-xl p-4 mb-4" style={{ background: C.creamDeep, border: `1px solid ${C.line}` }}>
+                <p className="text-sm font-semibold flex items-center gap-2 mb-1" style={{ color: C.forest }}><Wifi size={15} /> {t("sensorTitle")}</p>
+                <p className="text-xs mb-3" style={{ color: "rgba(20,35,26,0.6)" }}>{t("sensorDesc")}</p>
+                <div className="grid sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="text-xs font-semibold block mb-1 flex items-center gap-1"><Bug size={12} /> {t("trapTypeLabel")}</label>
+                    <select value={trapType} onChange={(e) => setTrapType(e.target.value)} className="w-full rounded-lg px-3 py-2 text-sm" style={{ border: `1px solid ${C.line}` }}>
+                      {TRAP_TYPES.map((tt) => <option key={tt} value={tt}>{tt}</option>)}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="text-xs font-semibold block mb-1">{t("trapCountLabel")}</label>
+                    <input type="number" min="0" value={trapCount} onChange={(e) => setTrapCount(e.target.value)} placeholder="0"
+                      className="w-full rounded-lg px-3 py-2 text-sm" style={{ border: `1px solid ${C.line}` }} />
+                  </div>
+                  <div>
+                    <label className="text-xs font-semibold block mb-1">{t("soilMoistureLabel")}</label>
+                    <input type="number" min="0" max="100" value={soilMoisture} onChange={(e) => setSoilMoisture(e.target.value)} placeholder="—"
+                      className="w-full rounded-lg px-3 py-2 text-sm" style={{ border: `1px solid ${C.line}` }} />
+                  </div>
+                  <div>
+                    <label className="text-xs font-semibold block mb-1">{t("leafWetnessLabel")}</label>
+                    <input type="number" min="0" max="24" value={leafWetness} onChange={(e) => setLeafWetness(e.target.value)} placeholder="—"
+                      className="w-full rounded-lg px-3 py-2 text-sm" style={{ border: `1px solid ${C.line}` }} />
+                  </div>
                 </div>
               </div>
 
@@ -945,6 +1230,65 @@ function AgricureApp() {
                     <Clock size={14} /> {t("followupLabel")} {result.followupDays} {t("days")}
                   </div>
                 )}
+
+                {!result.isHealthy && communityCount > 0 && (
+                  <div className="flex items-center gap-2 mt-3 text-xs rounded-lg p-2.5" style={{ background: "#fff3dc", color: C.amber }}>
+                    <Bug size={14} className="flex-shrink-0" /> {communityCount} {t("communityNote")}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* ---- Treatment & Safe Use ---- */}
+            {result && !result.isHealthy && TREATMENT_MAP[result.disease] && (
+              <div className="ag-fade rounded-2xl p-6 mb-6" style={{ background: C.white, border: `1px solid ${C.line}` }}>
+                <h3 className="ag-display text-xl mb-1 flex items-center gap-2" style={{ color: C.forest }}><FlaskConical size={20} color={C.moss} /> {t("treatmentTitle")}</h3>
+                <div className="grid sm:grid-cols-2 gap-3 my-4">
+                  <div className="flex justify-between border-b py-2 text-sm" style={{ borderColor: C.line }}>
+                    <span style={{ color: "rgba(20,35,26,0.55)" }}>{t("treatmentCategory")}</span>
+                    <strong className="text-right">{TREATMENT_MAP[result.disease].category}</strong>
+                  </div>
+                  <div className="flex justify-between border-b py-2 text-sm" style={{ borderColor: C.line }}>
+                    <span style={{ color: "rgba(20,35,26,0.55)" }}>{t("treatmentPhi")}</span>
+                    <strong>{TREATMENT_MAP[result.disease].phi}</strong>
+                  </div>
+                </div>
+                <p className="text-sm mb-3"><span className="font-semibold">{t("treatmentTiming")}: </span>{TREATMENT_MAP[result.disease].timing}</p>
+                <p className="text-sm mb-4"><span className="font-semibold">{t("treatmentNote")}: </span>{TREATMENT_MAP[result.disease].note}</p>
+                <p className="text-xs font-semibold mb-2 flex items-center gap-1" style={{ color: "rgba(20,35,26,0.55)" }}><ShieldCheck size={13} /> {t("safetyTitle")}</p>
+                <ul className="space-y-1.5 mb-4">
+                  {GENERIC_SAFETY.map((s, i) => (
+                    <li key={i} className="flex gap-2 text-sm">
+                      <CheckCircle2 size={15} color={C.green} className="flex-shrink-0 mt-0.5" />
+                      <span>{s}</span>
+                    </li>
+                  ))}
+                </ul>
+                <div className="rounded-lg p-3 text-xs" style={{ background: C.creamDeep, color: "rgba(20,35,26,0.65)" }}>
+                  {t("labelDisclaimer")}
+                </div>
+              </div>
+            )}
+
+            {/* ---- Referral request ---- */}
+            {result && !result.isHealthy && (
+              <div className="ag-fade rounded-2xl p-6 mb-6" style={{ background: C.forest }}>
+                <h3 className="ag-display text-xl mb-1 flex items-center gap-2 text-white"><Stethoscope size={20} color={C.wheat} /> {t("referralTitle")}</h3>
+                <p className="text-sm mb-4 text-white/70">{t("referralDesc")}</p>
+                {referralSentFor === result.id ? (
+                  <div className="rounded-lg p-3 text-sm flex items-center gap-2" style={{ background: "rgba(255,255,255,0.12)", color: C.wheat }}>
+                    <CheckCircle2 size={16} /> {t("referralSent")}
+                  </div>
+                ) : (
+                  <div className="flex flex-col sm:flex-row gap-3">
+                    <select value={referralReason} onChange={(e) => setReferralReason(e.target.value)} className="flex-1 rounded-lg px-3 py-2 text-sm">
+                      {REFERRAL_REASONS.map((r) => <option key={r} value={r}>{r}</option>)}
+                    </select>
+                    <button onClick={() => requestReferral(result)} className="ag-body inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 font-semibold text-sm" style={{ background: C.wheat, color: C.forestDark }}>
+                      <FlaskConical size={15} /> {t("referralBtn")}
+                    </button>
+                  </div>
+                )}
               </div>
             )}
 
@@ -1025,6 +1369,82 @@ function AgricureApp() {
               </div>
             </div>
 
+            {/* ---- Geospatial hotspot map (demo) ---- */}
+            <div className="rounded-xl p-5 mb-6" style={{ background: C.white, border: `1px solid ${C.line}` }}>
+              <p className="text-xs font-semibold mb-1 flex items-center gap-1.5" style={{ color: "rgba(20,35,26,0.55)" }}><Map2 size={14} /> {t("mapTitle")}</p>
+              <p className="text-xs mb-3" style={{ color: "rgba(20,35,26,0.4)" }}>{t("mapNote")}</p>
+              <div className="rounded-lg overflow-hidden relative" style={{ background: "#e8f0e4", border: `1px solid ${C.line}`, aspectRatio: "4/3" }}>
+                <svg viewBox="0 0 100 100" className="w-full h-full">
+                  <rect x="0" y="0" width="100" height="100" fill="#e8f0e4" />
+                  <path d="M20 15 L70 8 L88 22 L92 40 L80 55 L82 72 L60 92 L38 88 L25 70 L10 60 L12 35 Z"
+                    fill="#d7e6cf" stroke="#b6cbab" strokeWidth="0.6" />
+                  {mapData.map((m) => {
+                    const r = 2.5 + Math.min(6, m.count * 1.4);
+                    const col = m.dominant === "High" ? C.red : m.dominant === "Moderate" ? C.amber : m.dominant === "Low" ? C.green : "#9fb3a3";
+                    return (
+                      <g key={m.loc}>
+                        {m.count > 0 && <circle cx={m.x} cy={m.y} r={r + 3} fill={col} opacity="0.18" />}
+                        <circle cx={m.x} cy={m.y} r={r} fill={col} opacity="0.85" stroke="white" strokeWidth="0.6" />
+                        <text x={m.x} y={m.y - r - 2.5} fontSize="3.4" textAnchor="middle" fill={C.ink} fontWeight="600">{m.loc}</text>
+                        {m.count > 0 && <text x={m.x} y={m.y + 1.2} fontSize="3" textAnchor="middle" fill="white" fontWeight="700">{m.count}</text>}
+                      </g>
+                    );
+                  })}
+                </svg>
+              </div>
+              <div className="flex flex-wrap gap-3 mt-3 text-xs">
+                <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full inline-block" style={{ background: C.red }} /> {t("severity_High")}</span>
+                <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full inline-block" style={{ background: C.amber }} /> {t("severity_Moderate")}</span>
+                <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full inline-block" style={{ background: C.green }} /> {t("severity_Low")}</span>
+              </div>
+            </div>
+
+            {/* ---- Referral queue ---- */}
+            <div className="rounded-xl p-5 mb-6" style={{ background: C.white, border: `1px solid ${C.line}` }}>
+              <p className="text-xs font-semibold mb-3 flex items-center gap-1.5" style={{ color: "rgba(20,35,26,0.55)" }}><Stethoscope size={14} /> {t("referralQueueTitle")}</p>
+              {referrals.length === 0 ? (
+                <p className="text-sm" style={{ color: "rgba(20,35,26,0.5)" }}>{t("referralEmpty")}</p>
+              ) : (
+                <div className="space-y-2">
+                  {referrals.map((r) => (
+                    <div key={r.id} className="flex items-center justify-between gap-2 text-sm py-2 border-b" style={{ borderColor: C.line }}>
+                      <div>
+                        <div className="font-medium">{r.farmerName} · {r.crop}{r.disease ? ` · ${r.disease}` : ""}</div>
+                        <div className="text-xs" style={{ color: "rgba(20,35,26,0.5)" }}><MapPin size={11} className="inline mr-1" />{r.location} — {r.reason}</div>
+                      </div>
+                      {r.resolved ? (
+                        <Pill color={C.green}>{t("resolvedStatus")}</Pill>
+                      ) : (
+                        <div className="flex items-center gap-2 flex-shrink-0">
+                          <Pill color={C.amber}>{t("pendingReferral")}</Pill>
+                          <button onClick={() => resolveReferral(r)} className="text-xs font-semibold underline" style={{ color: C.forest }}>{t("resolveBtn")}</button>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* ---- Model improvement loop ---- */}
+            <div className="rounded-xl p-5 mb-6" style={{ background: C.forest }}>
+              <p className="text-sm font-semibold mb-1 flex items-center gap-2 text-white"><BrainCog size={16} color={C.wheat} /> {t("modelLoopTitle")}</p>
+              <p className="text-xs mb-4 text-white/65">{t("modelLoopDesc")}</p>
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2">
+                  <HistoryIcon size={16} color={C.wheat} />
+                  <span className="text-white text-sm"><strong>{correctionsLog}</strong> {t("correctionsLabel")}</span>
+                </div>
+                <button onClick={sendRetrainBatch} disabled={retrainQueued} className="ag-body inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold" style={{ background: C.wheat, color: C.forestDark, opacity: retrainQueued ? 0.7 : 1 }}>
+                  {retrainQueued ? <RefreshCw size={13} className="animate-spin" /> : <TrendingUp size={13} />}
+                  {t("retrainBtn")}
+                </button>
+              </div>
+              {retrainQueued && (
+                <p className="text-xs mt-2 text-white/80">{t("retrainingMsg")}</p>
+              )}
+            </div>
+
             <div className="rounded-xl p-5" style={{ background: C.white, border: `1px solid ${C.line}` }}>
               <p className="text-xs font-semibold mb-3" style={{ color: "rgba(20,35,26,0.55)" }}>{t("recentReports")}</p>
               {officerLoading ? (
@@ -1047,21 +1467,44 @@ function AgricureApp() {
                     </thead>
                     <tbody>
                       {reports.slice(0, 15).map((r) => (
-                        <tr key={r.id} style={{ borderTop: `1px solid ${C.line}` }}>
-                          <td className="py-2 pr-3">{r.farmerName || "—"}</td>
-                          <td className="py-2 pr-3">{r.crop}</td>
-                          <td className="py-2 pr-3">{r.isHealthy ? t("healthy") : r.disease}</td>
-                          <td className="py-2 pr-3">{t(`severity_${r.severity}`)}</td>
-                          <td className="py-2 pr-3"><Pill color={riskColor(r.risk)}>{t(`severity_${r.risk}`)}</Pill></td>
-                          <td className="py-2 pr-3">
-                            {r.verified ? <span style={{ color: C.green }}>{t("verified")}</span> : <span style={{ color: C.amber }}>{t("pending")}</span>}
-                          </td>
-                          <td className="py-2 pr-3">
-                            {!r.verified && (
-                              <button onClick={() => verify(r)} className="text-xs font-semibold underline" style={{ color: C.forest }}>{t("verifyBtn")}</button>
-                            )}
-                          </td>
-                        </tr>
+                        <React.Fragment key={r.id}>
+                          <tr style={{ borderTop: `1px solid ${C.line}` }}>
+                            <td className="py-2 pr-3">{r.farmerName || "—"}</td>
+                            <td className="py-2 pr-3">{r.crop}</td>
+                            <td className="py-2 pr-3 flex items-center gap-1">
+                              {r.isHealthy ? t("healthy") : r.disease}
+                              {r.sensor && <Wifi size={11} color={C.moss} title={t("tblSensor")} />}
+                              {r.officerCorrected && <Pill color={C.forest}>✓</Pill>}
+                            </td>
+                            <td className="py-2 pr-3">{t(`severity_${r.severity}`)}</td>
+                            <td className="py-2 pr-3"><Pill color={riskColor(r.risk)}>{t(`severity_${r.risk}`)}</Pill></td>
+                            <td className="py-2 pr-3">
+                              {r.verified ? <span style={{ color: C.green }}>{t("verified")}</span> : <span style={{ color: C.amber }}>{t("pending")}</span>}
+                            </td>
+                            <td className="py-2 pr-3">
+                              {!r.verified && correctingId !== r.id && (
+                                <div className="flex items-center gap-2">
+                                  <button onClick={() => verify(r)} className="text-xs font-semibold underline" style={{ color: C.forest }}>{t("agreeBtn")}</button>
+                                  <button onClick={() => { setCorrectingId(r.id); setCorrectionChoice((DISEASE_MAP[r.crop] || [])[0] || ""); }} className="text-xs font-semibold underline" style={{ color: C.amber }}>{t("correctBtn")}</button>
+                                </div>
+                              )}
+                            </td>
+                          </tr>
+                          {correctingId === r.id && (
+                            <tr style={{ background: C.creamDeep }}>
+                              <td colSpan={7} className="py-2 px-3">
+                                <div className="flex flex-wrap items-center gap-2">
+                                  <span className="text-xs font-semibold">{t("selectActualLabel")}</span>
+                                  <select value={correctionChoice} onChange={(e) => setCorrectionChoice(e.target.value)} className="rounded-lg px-2 py-1 text-xs" style={{ border: `1px solid ${C.line}` }}>
+                                    {(DISEASE_MAP[r.crop] || []).map((d) => <option key={d} value={d}>{d}</option>)}
+                                  </select>
+                                  <button onClick={() => verify(r, correctionChoice)} className="text-xs font-semibold rounded-full px-3 py-1.5" style={{ background: C.forest, color: "white" }}>{t("verifyBtn")}</button>
+                                  <button onClick={() => setCorrectingId(null)} className="text-xs underline" style={{ color: "rgba(20,35,26,0.5)" }}>✕</button>
+                                </div>
+                              </td>
+                            </tr>
+                          )}
+                        </React.Fragment>
                       ))}
                     </tbody>
                   </table>
